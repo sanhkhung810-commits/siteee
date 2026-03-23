@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Vật Lý 10 - Giữa Học Kì II</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --correct-color: #28a745;
+            --incorrect-color: #dc3545;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        .quiz-container {
+            background: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .options {
+            list-style-type: none;
+            padding: 0;
+        }
+        .options li {
+            margin-bottom: 10px;
+        }
+        .options label {
+            display: flex;
+            align-items: baseline;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        .options label:hover {
+            background-color: #f0f8ff;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+            transform: translateY(2px);
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #fff;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .correct { color: var(--correct-color); font-weight: bold; }
+        .incorrect { color: var(--incorrect-color); font-weight: bold; }
+        .highlight-correct { background-color: #d4edda !important; border: 1px solid #c3e6cb; }
+        .highlight-incorrect { background-color: #f8d7da !important; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+    <h1>Đề Cương Ôn Tập Lý 10</h1>
+    <p style="text-align: center;"><strong>Phần I: Trắc nghiệm nhiều lựa chọn</strong></p>
+
+    <div class="quiz-container" id="quiz-container">
+        </div>
+
+    <button onclick="submitQuiz()">Nộp Bài & Xem Điểm</button>
+
+    <div id="result"></div>
+
+    <script>
+        // DỮ LIỆU CÂU HỎI
+        // Để thêm câu hỏi mới, bạn chỉ cần copy một khối { ... } và dán xuống dưới, 
+        // sửa lại nội dung question, options và answer (0 là A, 1 là B, 2 là C, 3 là D).
+        const quizData = [
+            {
+                question: "Câu 1. Hai lực cân bằng là:",
+                options: [
+                    "A. Hai lực được đặt vào cùng một vật, cùng giá, ngược chiều và có cùng độ lớn.",
+                    "B. Hai lực cùng giá, ngược chiều và có cùng độ lớn.",
+                    "C. Hai lực được đặt vào cùng một vật, ngược chiều và có cùng độ lớn.",
+                    "D. Hai lực được đặt vào cùng một vật, cùng giá, cùng chiều và có cùng độ lớn."
+                ],
+                answer: 0 // Đáp án A
+            },
+            {
+                question: "Câu 2. Một chất điểm chuyển động dưới tác dụng của hai lực có giá đồng quy F₁ và F₂ thì vectơ gia tốc của chất điểm:",
+                options: [
+                    "A. khác phương, cùng chiều với lực F₂.",
+                    "B. cùng phương, cùng chiều với lực F₁.",
+                    "C. cùng phương, cùng chiều với phương và chiều của hợp lực giữa F₁ và F₂.",
+                    "D. khác phương, ngược chiều với phương và chiều của hợp lực giữa F₁ và F₂."
+                ],
+                answer: 2 // Đáp án C
+            },
+            {
+                question: "Câu 3. Phép phân tích lực cho phép ta thay thế:",
+                options: [
+                    "A. một lực bằng một lực khác.",
+                    "B. một lực bằng hai hay nhiều lực thành phần.",
+                    "C. nhiều lực bằng một lực duy nhất.",
+                    "D. các vectơ lực bằng vectơ gia tốc."
+                ],
+                answer: 1 // Đáp án B
+            },
+            {
+                question: "Câu 4. Chọn câu sai?",
+                options: [
+                    "A. Momen lực là đại lượng đặc trưng cho tác dụng làm quay của lực.",
+                    "B. Momen lực được đo bằng tích của lực với cánh tay đòn của lực đó.",
+                    "C. Momen lực là đại lượng đặc trưng cho tác dụng làm quay của vật.",
+                    "D. Cánh tay đòn là khoảng cách từ trục quay đến giá của lực."
+                ],
+                answer: 2 // Đáp án C (Momen đặc trưng cho tác dụng làm quay của *lực*, không phải của *vật*)
+            },
+            {
+                question: "Câu 5. Khi một vật rắn quay quanh một trục ở trạng thái cân bằng thì tổng mômen lực tác dụng lên vật có giá trị:",
+                options: [
+                    "A. bằng không.",
+                    "B. luôn dương.",
+                    "C. luôn âm.",
+                    "D. khác không."
+                ],
+                answer: 0 // Đáp án A
+            }
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+
+        // Hàm tạo giao diện câu hỏi
+        function buildQuiz() {
+            let html = '';
+            quizData.forEach((q, index) => {
+                html += `
+                    <div class="question-block" id="question-${index}">
+                        <div class="question-title">${q.question}</div>
+                        <ul class="options">
+                `;
+                q.options.forEach((opt, optIndex) => {
+                    html += `
+                        <li>
+                            <label id="label-${index}-${optIndex}">
+                                <input type="radio" name="q${index}" value="${optIndex}">
+                                ${opt}
+                            </label>
+                        </li>
+                    `;
+                });
+                html += `</ul></div>`;
+            });
+            quizContainer.innerHTML = html;
+        }
+
+        // Hàm chấm điểm
+        function submitQuiz() {
+            let score = 0;
+            
+            quizData.forEach((q, index) => {
+                // Lấy đáp án người dùng chọn
+                const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+                
+                // Reset màu của các câu trước đó
+                q.options.forEach((_, optIndex) => {
+                    document.getElementById(`label-${index}-${optIndex}`).classList.remove('highlight-correct', 'highlight-incorrect');
+                });
+
+                if (selectedOption) {
+                    const userAnswer = parseInt(selectedOption.value);
+                    if (userAnswer === q.answer) {
+                        score++;
+                        // Tô xanh đáp án đúng
+                        document.getElementById(`label-${index}-${userAnswer}`).classList.add('highlight-correct');
+                    } else {
+                        // Tô đỏ đáp án sai, tô xanh đáp án đúng
+                        document.getElementById(`label-${index}-${userAnswer}`).classList.add('highlight-incorrect');
+                        document.getElementById(`label-${index}-${q.answer}`).classList.add('highlight-correct');
+                    }
+                } else {
+                    // Nếu chưa chọn, hiển thị đáp án đúng
+                    document.getElementById(`label-${index}-${q.answer}`).classList.add('highlight-correct');
+                }
+            });
+
+            // Hiển thị kết quả
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.style.backgroundColor = '#e2e3e5';
+            resultDiv.innerHTML = `Bạn đã trả lời đúng <span style="color:var(--primary-color)">${score}/${quizData.length}</span> câu!`;
+            
+            // Cuộn xuống xem điểm
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Khởi tạo trang web
+        buildQuiz();
+    </script>
+</body>
+</html>
+              {
+                question: "Câu 6. Điều kiện cân bằng của một chất điểm có trục quay cố định còn được gọi là:",
+                options: [
+                    "A. Quy tắc hợp lực đồng quy",
+                    "B. Quy tắc hợp lực song song",
+                    "C. Quy tắc hình bình hành",
+                    "D. Quy tắc mômen lực"
+                ],
+                answer: 3 // Đáp án D (Vị trí số 3 vì đếm từ 0, 1, 2, 3)
+            },
+            
